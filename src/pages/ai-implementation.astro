@@ -2,6 +2,7 @@
 import Base from '../layouts/Base.astro';
 import { SITE } from '../config';
 import GatewayFlow from '../components/GatewayFlow.astro';
+import '../styles/gw2.css';
 
 const title = 'Guzzi AI · AI Gateway para tu empresa';
 const description =
@@ -10,54 +11,45 @@ const description =
 const ctaHref = SITE.formUrl || '#contacto';
 const ext = SITE.formUrl ? { target: '_blank', rel: 'noopener' } : {};
 
-const origenes = ['Apps y servicios', 'Agentes', 'Notebooks', 'Empleados'];
-const controles = ['Identidad y permisos', 'Presupuestos y límites', 'Protección de datos', 'Ruteo y respaldo', 'Costo y auditoría'];
-const destinos = ['OpenAI', 'Anthropic', 'Google Vertex AI', 'AWS Bedrock', 'Azure OpenAI', 'Modelos open source'];
-
-const antesDespues = [
-  { sin: 'Las claves de los proveedores copiadas en decenas de apps y laptops.', con: 'Las claves quedan cifradas en un solo lugar. Cada app y cada persona recibe un acceso propio que se revoca con un clic, o entra con el login de la empresa.' },
-  { sin: 'Una factura sorpresa a fin de mes.', con: 'Topes de gasto por empresa, equipo, persona y aplicación, con alertas antes de llegar al límite y proyección a fin de mes.' },
-  { sin: 'Nadie sabe quién usa qué modelo ni para qué.', con: 'Cada consulta registrada, con su costo por equipo, persona, modelo y cliente final, y reportes listos para imputar a cada centro de costo.' },
-  { sin: 'Datos de clientes que viajan a un modelo externo sin control.', con: 'Detección de datos sensibles (DNI, CUIT, tarjetas, emails, claves) que se registran, se ocultan o se bloquean antes de salir.' },
-  { sin: 'El proveedor elegido quedó escrito en el código.', con: 'Los equipos piden "el modelo rápido" o "el más inteligente" y vos decidís cuál atiende. Cambiar de proveedor no toca una línea de código.' },
-  { sin: 'Si el proveedor se cae, se cae tu producto.', con: 'Respaldo automático hacia otro proveedor o región cuando uno falla o se satura.' },
-];
+// Frase que se ilumina al bajar. Lo que va entre * queda en negrita.
+const frase =
+  'Hoy cada área usa IA por su cuenta. Ponemos *una sola puerta* entre *tu empresa* y *todos los modelos,* para que *tu gente* use más IA y *vos sepas* qué pasa, cuánto cuesta y qué datos salen.';
+let abierto = false;
+const palabras = frase.split(' ').map((w) => {
+  if (w.startsWith('*')) abierto = true;
+  const b = abierto;
+  if (w.endsWith('*')) abierto = false;
+  return { t: w.replace(/\*/g, ''), b };
+});
 
 const capacidades = [
-  { k: 'Costos', t: 'FinOps de IA', d: 'Presupuestos en cuatro niveles, costo por request con tus precios negociados, costo por cliente o funcionalidad, reportes en pesos y en dólares, alertas de gasto anómalo y conciliación con las facturas reales.' },
-  { k: 'Seguridad', t: 'Identidad y control', d: 'Login con el proveedor de identidad que ya usás (Okta, Entra ID, Google), altas y bajas automáticas, roles por grupo, modelos permitidos por equipo y auditoría completa.' },
-  { k: 'Datos', t: 'Guardrails', d: 'Detección y ocultamiento de datos personales y secretos, más tus propias palabras y patrones, con reglas por organización y excepciones por equipo.' },
-  { k: 'Libertad', t: 'Cualquier modelo', d: 'Compatible con las APIs de OpenAI y Anthropic. Se conecta a los principales proveedores y a modelos propios, con alias, respaldo automático y pruebas A/B entre modelos.' },
-  { k: 'Agentes', t: 'Gateway para MCP', d: 'Los agentes acceden a herramientas y sistemas internos con los mismos permisos, controles de datos y registro que el resto de la IA.' },
-  { k: 'Dirección', t: 'Vista ejecutiva', d: 'Adopción por equipo, tendencia y proyección de gasto, ahorro, principales casos de uso, calidad de las respuestas, disponibilidad por proveedor y un reporte mensual automático.' },
-];
-
-const porQue = [
-  { t: 'La IA ya está en todas las áreas', d: 'Marketing, atención, legales y tecnología la usan cada uno a su manera. Sin una puerta común, no hay forma de saber cuánto cuesta, qué datos salen ni qué funciona.' },
-  { t: 'Los agentes multiplican el consumo', d: 'Un agente hace decenas de llamadas por tarea y accede a sistemas internos. Gobernarlo después de que escale es mucho más caro que hacerlo antes.' },
-  { t: 'Ningún modelo gana para siempre', d: 'El mejor modelo de hoy no va a ser el de dentro de seis meses. Con un gateway cambiás de proveedor cuando conviene, no cuando el contrato o el código te dejan.' },
-];
-
-const roles = [
-  { k: 'Para el CFO', d: 'Gasto de IA previsible, imputado a cada área y conciliado con las facturas.' },
-  { k: 'Para seguridad y riesgo', d: 'Datos sensibles bajo control, accesos con la identidad corporativa y todo auditado.' },
-  { k: 'Para tecnología', d: 'Una sola integración, cualquier modelo, respaldo automático y métricas para operar.' },
-  { k: 'Para la dirección', d: 'Una vista clara de quién adopta IA, cuánto cuesta y qué valor genera.' },
+  { k: 'Costos', t: 'Cada peso, con dueño', d: 'Topes de gasto por empresa, equipo, persona y aplicación, alertas antes de llegar al límite y reportes por centro de costo, en pesos y en dólares.' },
+  { k: 'Identidad', t: 'Un solo acceso', d: 'Cada persona entra con el login de la empresa. Cada aplicación tiene su propia clave, que se revoca con un clic. Las claves de los proveedores quedan cifradas en un solo lugar.' },
+  { k: 'Datos', t: 'Lo sensible no sale', d: 'DNI, CUIT, tarjetas, emails y claves se detectan y se ocultan o bloquean antes de llegar al modelo, con reglas por equipo.' },
+  { k: 'Modelos', t: 'Cualquier modelo, sin atarte', d: 'Los equipos piden "el modelo rápido" o "el más inteligente" y la empresa decide cuál responde. Si un proveedor se cae, pasa solo a otro.' },
+  { k: 'Agentes', t: 'Agentes con permisos', d: 'Los agentes acceden a tus sistemas internos con los mismos permisos, controles de datos y registro que el resto de la IA.' },
+  { k: 'Dirección', t: 'Todo a la vista', d: 'Adopción por equipo, gasto y proyección, ahorro, principales usos y un reporte mensual automático para la dirección.' },
 ];
 
 const pasos = [
-  { t: 'Relevamiento', d: 'Mapeamos qué modelos se usan hoy, en qué equipos y aplicaciones, cuánto se gasta y qué datos salen.' },
-  { t: 'Diseño', d: 'Definimos proveedores, alias de modelos, presupuestos, roles, reglas de datos y dónde va a correr.' },
-  { t: 'Despliegue en tu nube', d: 'Lo instalamos en AWS, Google Cloud, Kubernetes o tu infraestructura, conectado a tu identidad y a tus proveedores.' },
-  { t: 'Migración y adopción', d: 'Pasamos las aplicaciones al gateway, armamos los tableros y capacitamos a los equipos que lo van a operar.' },
+  { t: 'Relevamiento', d: 'Mapeamos qué modelos se usan, en qué equipos, cuánto se gasta y qué datos salen.', c: 'azul' },
+  { t: 'Diseño', d: 'Definimos proveedores, presupuestos, roles, reglas de datos y dónde va a correr.', c: 'noche' },
+  { t: 'Despliegue', d: 'Lo instalamos en tu nube, conectado a tu identidad y a tus proveedores.', c: 'blanco' },
+  { t: 'Adopción', d: 'Pasamos las aplicaciones al gateway, armamos los tableros y capacitamos a los equipos.', c: 'cielo' },
+];
+
+const roles = [
+  { k: 'CFO', t: 'Gasto de IA previsible, imputado a cada área y conciliado con las facturas.' },
+  { k: 'Seguridad', t: 'Datos sensibles bajo control, accesos con la identidad corporativa y todo auditado.' },
+  { k: 'Tecnología', t: 'Una sola integración, cualquier modelo, respaldo automático y métricas para operar.' },
+  { k: 'Dirección', t: 'Una vista clara de quién adopta IA, cuánto cuesta y qué valor genera.' },
 ];
 
 const faqs = [
   { q: '¿Mis datos salen de la empresa?', a: 'El gateway corre en tu propia nube. Los datos solo van al proveedor de modelos que vos autorices, y las reglas de protección se aplican antes de que salgan.' },
-  { q: '¿Reemplaza a OpenAI, Anthropic o Google?', a: 'No. Se pone delante de ellos. Seguís usando los modelos que quieras, ahora con control centralizado y la libertad de cambiar.' },
-  { q: '¿Mis desarrolladores tienen que reescribir algo?', a: 'Casi nada. El gateway habla el mismo idioma que las APIs de OpenAI y Anthropic, así que alcanza con cambiar la dirección y la clave.' },
-  { q: '¿Y si ya tenemos un gateway o elegimos otro?', a: 'Somos agnósticos. Tenemos un gateway propio listo para producción, y si tu empresa ya eligió otra herramienta, trabajamos sobre esa.' },
-  { q: '¿Sirve para una empresa mediana?', a: 'Sí. Cuanto antes se ordena el uso de IA, más barato sale. El mismo gateway escala de un equipo a toda la compañía.' },
+  { q: '¿Reemplaza a OpenAI, Anthropic o Google?', a: 'No. Se pone delante de ellos. Seguís usando los modelos que quieras, con control centralizado y la libertad de cambiar.' },
+  { q: '¿Mis desarrolladores tienen que reescribir algo?', a: 'Casi nada. El gateway habla el mismo idioma que las APIs de OpenAI y Anthropic: alcanza con cambiar la dirección y la clave.' },
+  { q: '¿Y si ya tenemos un gateway o elegimos otro?', a: 'Somos agnósticos. Tenemos un gateway propio listo para producción y, si tu empresa ya eligió otra herramienta, trabajamos sobre esa.' },
 ];
 
 const schema = {
@@ -69,173 +61,194 @@ const schema = {
   url: new URL('/ai-implementation', SITE.url).toString(),
 };
 ---
-<Base title={title} description={description} ogImage="/og-ai.png" siteName={SITE.brand} schema={schema}>
-  <a class="skip" href="#contenido">Saltar al contenido</a>
+<Base title={title} description={description} ogImage="/og-ai.png" siteName={SITE.brand} schema={schema} theme="light">
+  <div class="gw2">
+    <a class="skip" href="#contenido">Saltar al contenido</a>
 
-  <header class="nav">
-    <div class="wrap nav__in">
-      <a class="mark" href="#top" aria-label="Guzzi AI, inicio de la sección">guzzi<span class="mark__ai">AI</span></a>
-      <nav aria-label="Secciones">
-        <ul class="nav__links">
-          <li><a href="#que-es">Qué es</a></li>
-          <li><a href="#que-permite">Qué permite</a></li>
-          <li><a href="#como">Cómo lo implementamos</a></li>
-          <li><a href="#preguntas">Preguntas</a></li>
-          <li><a href="/servicios">Otros servicios</a></li>
-        </ul>
-      </nav>
-      <a class="btn btn--sm" href={ctaHref} {...ext} data-cta="gw-nav">Quiero mi gateway</a>
-    </div>
-  </header>
-
-  <main id="contenido">
-    <!-- HERO -->
-    <section class="hero grid-bg" id="top">
-      <div class="glow glow--hero" aria-hidden="true"></div>
-      <div class="wrap hero__grid">
-        <div class="hero__copy">
-          <p class="eyebrow">AI Gateway</p>
-          <h1>Toda la IA de tu empresa, <span class="hl">por una sola puerta.</span></h1>
-          <p class="lede">
-            Implementamos un AI Gateway en tu nube: un único punto de entrada para que aplicaciones, equipos y
-            agentes usen cualquier modelo, con control de accesos, de costos y de datos.
-          </p>
-          <div class="actions">
-            <a class="btn btn--glow" href={ctaHref} {...ext} data-cta="gw-hero">Quiero mi gateway</a>
-            <a class="btn btn--ghost" href="#que-es">Cómo funciona</a>
-          </div>
-          <ul class="chips" aria-label="Claves">
-            <li>Cualquier modelo</li>
-            <li>En tu nube</li>
-            <li>Con tu login corporativo</li>
+    <header class="gw2-nav" data-nav>
+      <div class="gw2-nav__in">
+        <a class="gw2-mark" href="#top" aria-label="Guzzi AI, inicio">guzzi<span>AI</span></a>
+        <nav aria-label="Secciones">
+          <ul>
+            <li><a href="#flujo">Cómo funciona</a></li>
+            <li><a href="#capacidades">Qué permite</a></li>
+            <li><a href="#implementacion">Implementación</a></li>
+            <li><a href="/servicios">Otros servicios</a></li>
           </ul>
+        </nav>
+        <a class="gw2-btn gw2-btn--sm" href={ctaHref} {...ext} data-cta="gw2-nav">Contactanos <span aria-hidden="true">↗</span></a>
+      </div>
+    </header>
+
+    <main id="contenido">
+      <section class="gw2-hero" id="top">
+        <div class="gw2-sky" aria-hidden="true">
+          <span class="cloud c1"></span><span class="cloud c2"></span><span class="cloud c3"></span>
         </div>
+        <div class="gw2-hero__in">
+          <p class="gw2-kick">AI Gateway</p>
+          <h1>Toda la IA de tu empresa,<br />por una sola puerta.</h1>
+          <p class="gw2-hero__sub">Implementado en tu nube. Cualquier modelo. Con tu login corporativo.</p>
+        </div>
+        <a class="gw2-scrollhint" href="#frase" aria-label="Bajar"><span></span></a>
+      </section>
 
-        <figure class="gw" aria-label="Esquema: aplicaciones, agentes y personas pasan por el gateway antes de llegar a los proveedores de modelos">
-          <ul class="gw__row gw__row--src">{origenes.map((o) => <li>{o}</li>)}</ul>
-          <span class="gw__arrow" aria-hidden="true"></span>
-          <div class="gw__core">
-            <p class="gw__name"><span class="dot" aria-hidden="true"></span>AI Gateway</p>
-            <ol class="gw__checks">{controles.map((c) => <li>{c}</li>)}</ol>
-          </div>
-          <span class="gw__arrow" aria-hidden="true"></span>
-          <ul class="gw__row gw__row--dst">{destinos.map((d) => <li>{d}</li>)}</ul>
-        </figure>
-      </div>
-
-      <div class="wrap">
-        <p class="cred">
-          <span>Liderado por <a href="/"><strong>Pablo Guzzi</strong></a></span>
-          <span>Ex Chief Data &amp; AI Officer en Ualá (2021–2026)</span>
-          <span>Ya implementado en una fintech a escala regional</span>
-        </p>
-      </div>
-    </section>
-
-    <!-- QUÉ ES -->
-    <section class="section" id="que-es" aria-labelledby="que-es-t">
-      <div class="wrap">
-        <div class="split">
-          <div>
-            <p class="eyebrow">Qué es</p>
-            <h2 id="que-es-t">El plano de control de la <span class="hl">IA de tu empresa.</span></h2>
-          </div>
-          <p class="intro">
-            Hoy cada equipo se conecta por su cuenta a OpenAI, Anthropic o Google. El gateway se pone en el
-            medio: todas las llamadas pasan por él, y ahí se decide quién puede usar qué modelo, cuánto puede
-            gastar y qué datos pueden salir.
+      <section class="gw2-reveal" id="frase" data-reveal aria-label="Qué hacemos">
+        <div class="gw2-reveal__sticky">
+          <p class="gw2-reveal__text">
+            {palabras.map((p) => <span class={p.b ? 'w b' : 'w'}>{p.t} </span>)}
           </p>
         </div>
-        <GatewayFlow />
-        <div class="vs" role="table" aria-label="Sin gateway y con gateway">
-          <div class="vs__head" role="row">
-            <span role="columnheader">Sin gateway</span>
-            <span role="columnheader">Con AI Gateway</span>
+      </section>
+
+      <div class="gw2-sheet">
+        <section class="gw2-sec" id="flujo" aria-labelledby="flujo-t">
+          <div class="gw2-wrap">
+            <h2 class="gw2-h" id="flujo-t">De IA descontrolada<br /><span class="mute">a IA gobernada.</span></h2>
+            <p class="gw2-lead">Así fluye hoy la IA en tu empresa, y así fluye con un gateway. Tocá para alternar.</p>
+            <div class="gw2-dark band"><GatewayFlow /></div>
           </div>
-          {antesDespues.map((r) => (
-            <div class="vs__row" role="row">
-              <p class="vs__sin" role="cell">{r.sin}</p>
-              <p class="vs__con" role="cell">{r.con}</p>
+        </section>
+
+        <section class="gw2-sec" id="capacidades" aria-labelledby="cap-t">
+          <div class="gw2-wrap">
+            <h2 class="gw2-h" id="cap-t">Control total,<br /><span class="mute">sin frenar a nadie.</span></h2>
+          </div>
+          <div class="gw2-wrap gw2-story" data-story>
+            <ol class="gw2-story__list">
+              {capacidades.map((c, i) => (
+                <li class={`gw2-step${i === 0 ? ' is-on' : ''}`} data-step={i}>
+                  <p class="gw2-step__k">{String(i + 1).padStart(2, '0')} · {c.k}</p>
+                  <h3>{c.t}</h3>
+                  <p class="gw2-step__d">{c.d}</p>
+                  <div class="gw2-step__panel" aria-hidden="true"></div>
+                </li>
+              ))}
+            </ol>
+            <div class="gw2-story__stage" aria-hidden="true">
+              <div class="gw2-sky gw2-sky--stage"><span class="cloud c1"></span><span class="cloud c3"></span></div>
+
+              <div class="gw2-win is-on" data-panel="0">
+                <div class="gw2-win__bar"><i></i><i></i><i></i><span>AI Gateway · Costos</span><em>Ejemplo</em></div>
+                <div class="gw2-win__body">
+                  <p class="m-l">Gasto de IA este mes, por área</p>
+                  <ul class="m-bars">
+                    <li><span>Atención</span><b class="warn" style="--v:86%"></b><em>86%</em></li>
+                    <li><span>Tecnología</span><b style="--v:64%"></b><em>64%</em></li>
+                    <li><span>Marketing</span><b style="--v:48%"></b><em>48%</em></li>
+                    <li><span>Legales</span><b style="--v:22%"></b><em>22%</em></li>
+                  </ul>
+                  <p class="m-alert">Atención llegó al 80% de su presupuesto. Se avisó a su responsable.</p>
+                </div>
+              </div>
+
+              <div class="gw2-win" data-panel="1">
+                <div class="gw2-win__bar"><i></i><i></i><i></i><span>AI Gateway · Acceso</span><em>Ejemplo</em></div>
+                <div class="gw2-win__body m-center">
+                  <p class="m-big">Ingresá con tu cuenta de la empresa</p>
+                  <span class="m-sso">Continuar con login corporativo</span>
+                  <ul class="m-keys">
+                    <li><span>Bot de atención</span><em>clave propia</em><u>Revocar</u></li>
+                    <li><span>Equipo de Datos</span><em>admin</em><u>Editar</u></li>
+                  </ul>
+                </div>
+              </div>
+
+              <div class="gw2-win" data-panel="2">
+                <div class="gw2-win__bar"><i></i><i></i><i></i><span>AI Gateway · Protección de datos</span><em>Ejemplo</em></div>
+                <div class="gw2-win__body">
+                  <p class="m-l">Consulta que sale hacia el modelo</p>
+                  <p class="m-prompt">Resumí el reclamo del cliente con DNI <span class="m-mask" data-a="30.123.456" data-b="[DNI oculto]">30.123.456</span> y tarjeta <span class="m-mask" data-a="4509 9512 3456" data-b="[tarjeta oculta]">4509 9512 3456</span> sobre el débito duplicado.</p>
+                  <p class="m-ok">2 datos sensibles ocultados antes de salir</p>
+                </div>
+              </div>
+
+              <div class="gw2-win" data-panel="3">
+                <div class="gw2-win__bar"><i></i><i></i><i></i><span>AI Gateway · Ruteo</span><em>Ejemplo</em></div>
+                <div class="gw2-win__body">
+                  <p class="m-l">El equipo pide <code>model: "smart"</code></p>
+                  <ul class="m-route">
+                    <li><span>Anthropic</span><em>principal</em></li>
+                    <li><span>OpenAI</span><em>respaldo</em></li>
+                    <li><span>Google</span><em>respaldo</em></li>
+                  </ul>
+                  <p class="m-alert m-alert--soft">Si el principal no responde, pasa solo al respaldo.</p>
+                </div>
+              </div>
+
+              <div class="gw2-win" data-panel="4">
+                <div class="gw2-win__bar"><i></i><i></i><i></i><span>AI Gateway · Agentes</span><em>Ejemplo</em></div>
+                <div class="gw2-win__body">
+                  <p class="m-l">Agente de cobranzas</p>
+                  <ul class="m-tools">
+                    <li><span>CRM · leer clientes</span><b class="y">Permitido</b></li>
+                    <li><span>Mail · enviar recordatorio</span><b class="y">Permitido</b></li>
+                    <li><span>Pagos · modificar deuda</span><b class="n">Bloqueado</b></li>
+                  </ul>
+                  <p class="m-ok">Cada acción queda registrada</p>
+                </div>
+              </div>
+
+              <div class="gw2-win" data-panel="5">
+                <div class="gw2-win__bar"><i></i><i></i><i></i><span>AI Gateway · Vista ejecutiva</span><em>Ejemplo</em></div>
+                <div class="gw2-win__body">
+                  <div class="m-kpis">
+                    <div><p>Personas usando IA</p><b>312</b></div>
+                    <div><p>Gasto vs. presupuesto</p><b>74%</b></div>
+                  </div>
+                  <div class="m-spark"><svg viewBox="0 0 200 50" preserveAspectRatio="none"><path d="M0 42 L25 38 L50 40 L75 30 L100 31 L125 22 L150 20 L175 12 L200 9" /></svg></div>
+                  <p class="m-l">Adopción por semana</p>
+                </div>
+              </div>
             </div>
-          ))}
-        </div>
-      </div>
-    </section>
-
-    <!-- POR QUÉ ES EL FUTURO -->
-    <section class="statement" aria-label="Por qué importa">
-      <div class="wrap">
-        <p>
-          Los modelos van a cambiar cada pocos meses. La forma en que tu empresa los gobierna
-          <span class="hl">no debería cambiar con ellos.</span>
-        </p>
-      </div>
-    </section>
-
-    <section class="section section--panel" aria-labelledby="porque-t">
-      <div class="wrap">
-        <p class="eyebrow">Por qué ahora</p>
-        <h2 id="porque-t">El gateway es la base de la empresa <span class="hl">que usa IA en serio.</span></h2>
-        <div class="cards cards--3">
-          {porQue.map((p, i) => (
-            <article class="card card--bar">
-              <p class="kicker">{String(i + 1).padStart(2, '0')}</p>
-              <h3>{p.t}</h3>
-              <p>{p.d}</p>
-            </article>
-          ))}
-        </div>
-      </div>
-    </section>
-
-    <!-- QUÉ PERMITE -->
-    <section class="section grid-bg" id="que-permite" aria-labelledby="permite-t">
-      <div class="glow glow--left" aria-hidden="true"></div>
-      <div class="wrap">
-        <div class="split">
-          <div>
-            <p class="eyebrow">Qué te permite</p>
-            <h2 id="permite-t">Control total, <span class="hl">sin frenar a nadie.</span></h2>
           </div>
-          <p class="intro">
-            Los equipos siguen usando IA igual que hoy, o más. La diferencia es que ahora la empresa sabe qué
-            pasa, cuánto cuesta y puede decidir.
-          </p>
-        </div>
-        <div class="cards cards--3">
-          {capacidades.map((c) => (
-            <article class="card card--bar">
-              <p class="kicker">{c.k}</p>
-              <h3>{c.t}</h3>
-              <p>{c.d}</p>
-            </article>
-          ))}
-        </div>
-        <ul class="roles">
-          {roles.map((r) => (
-            <li><strong>{r.k}</strong><span>{r.d}</span></li>
-          ))}
-        </ul>
-      </div>
-    </section>
+        </section>
 
-    <!-- CÓDIGO -->
-    <section class="section" aria-labelledby="codigo-t">
-      <div class="wrap split split--top">
-        <div>
-          <p class="eyebrow">Para tus desarrolladores</p>
-          <h2 id="codigo-t">Pasarse al gateway es <span class="hl">cambiar una línea.</span></h2>
-          <p class="intro">
-            El gateway habla el mismo idioma que las APIs de OpenAI y Anthropic. Las aplicaciones existentes
-            apuntan a una nueva dirección y siguen funcionando, con todos los controles activos.
-          </p>
-        </div>
-        <pre class="code" aria-label="Ejemplo de código"><code><span class="c">// antes: cada app con su clave del proveedor</span>
-<span class="k">const</span> client = <span class="k">new</span> OpenAI({'{'}
-  apiKey: <span class="s">"clave-real-del-proveedor"</span>,
-{'}'})
+        <section class="gw2-sec" aria-labelledby="roles-t">
+          <div class="gw2-wrap gw2-roles" data-roles>
+            <div>
+              <p class="gw2-small">Lo que gana cada uno en tu empresa.</p>
+              <h2 class="gw2-sr" id="roles-t">Para quién</h2>
+              <p class="gw2-roles__list">
+                {roles.map((r, i) => (
+                  <>
+                    <button type="button" class={i === 0 ? 'is-on' : ''} data-role={i}>{r.k}</button>
+                    {i < roles.length - 1 && <span class="sl" aria-hidden="true"> / </span>}
+                  </>
+                ))}
+              </p>
+            </div>
+            <div class="gw2-roles__card">
+              {roles.map((r, i) => (
+                <p class:list={['gw2-roles__t', { 'is-on': i === 0 }]} data-role-t={i}>{r.t}</p>
+              ))}
+            </div>
+          </div>
+        </section>
 
-<span class="c">// con el gateway</span>
+        <section class="gw2-sec" id="implementacion" aria-labelledby="impl-t">
+          <div class="gw2-wrap">
+            <h2 class="gw2-h gw2-h--m" id="impl-t">Un equipo trabaja con el tuyo, del relevamiento<br /><span class="mute">al gateway en producción.</span></h2>
+            <ol class="gw2-cards">
+              {pasos.map((p, i) => (
+                <li class={`gw2-card gw2-card--${p.c}`}>
+                  <span class="gw2-card__n">{String(i + 1).padStart(2, '0')}.</span>
+                  <h3>{p.t}</h3>
+                  <p>{p.d}</p>
+                </li>
+              ))}
+            </ol>
+            <p class="gw2-note">Somos agnósticos: tenemos un gateway propio listo para producción y, si tu empresa ya eligió otra herramienta, trabajamos sobre esa.</p>
+          </div>
+        </section>
+
+        <section class="gw2-sec" aria-labelledby="code-t">
+          <div class="gw2-wrap gw2-split">
+            <div>
+              <h2 class="gw2-h gw2-h--m" id="code-t">Para tus desarrolladores,<br /><span class="mute">cambiar es una línea.</span></h2>
+              <p class="gw2-lead">El gateway habla el mismo idioma que las APIs de OpenAI y Anthropic. Las aplicaciones apuntan a una nueva dirección y siguen funcionando, con todos los controles activos.</p>
+            </div>
+            <pre class="gw2-code" aria-label="Ejemplo de código"><code><span class="c">// con el gateway</span>
 <span class="k">const</span> client = <span class="k">new</span> OpenAI({'{'}
   baseURL: <span class="s">"https://ai.tuempresa.com/v1"</span>,
   apiKey: <span class="s">"clave-del-equipo"</span>,
@@ -245,98 +258,139 @@ const schema = {
 client.chat.completions.create({'{'}
   model: <span class="s">"smart"</span>, …
 {'}'})</code></pre>
-      </div>
-    </section>
+          </div>
+        </section>
 
-    <!-- CÓMO LO IMPLEMENTAMOS -->
-    <section class="section section--panel" id="como" aria-labelledby="como-t">
-      <div class="wrap center">
-        <p class="eyebrow">Cómo lo implementamos</p>
-        <h2 id="como-t">De la foto actual al gateway <span class="hl">en producción.</span></h2>
-      </div>
-      <div class="wrap">
-        <ol class="timeline">
-          {pasos.map((p, i) => (
-            <li class="tl">
-              <span class="tl__dot" aria-hidden="true"></span>
-              <span class="tl__n">{String(i + 1).padStart(2, '0')}</span>
-              <h3>{p.t}</h3>
-              <p>{p.d}</p>
-            </li>
-          ))}
-        </ol>
-        <p class="note note--center">
-          Somos agnósticos: tenemos un gateway propio listo para producción y, si tu empresa ya eligió otra
-          herramienta, trabajamos sobre esa. Después de la puesta en marcha podemos seguir operándolo con vos.
-        </p>
-      </div>
-    </section>
+        <section class="gw2-sec" aria-labelledby="who-t">
+          <div class="gw2-wrap">
+            <div class="gw2-night">
+              <div class="gw2-night__copy">
+                <h2 class="gw2-h gw2-h--m" id="who-t">No es teoría.<br /><span class="mute">Ya lo operamos a escala.</span></h2>
+                <div class="gw2-night__who">
+                  <img src="/pablo.jpg" alt="Pablo Guzzi" width="72" height="72" />
+                  <div>
+                    <p class="gw2-night__name">Pablo Guzzi</p>
+                    <p class="gw2-night__role">Ex Chief Data &amp; AI Officer en Ualá (2021–2026)</p>
+                  </div>
+                </div>
+                <a class="gw2-btn gw2-btn--light" href={ctaHref} {...ext} data-cta="gw2-who">Contactanos <span aria-hidden="true">↗</span></a>
+              </div>
+              <ul class="gw2-night__facts">
+                <li><strong>Ya implementado</strong><span>Lideró un gateway de IA en una fintech a escala regional, base de sus casos de IA en producción.</span></li>
+                <li><strong>En tu nube</strong><span>Corre en tu infraestructura, conectado a tu identidad y a tus proveedores.</span></li>
+                <li><strong>Agnósticos</strong><span>Gateway propio o el que ya elegiste, con cualquier proveedor de modelos.</span></li>
+              </ul>
+            </div>
+          </div>
+        </section>
 
-    <!-- EXPERIENCIA -->
-    <section class="section" id="quien-lidera" aria-labelledby="lidera-t">
-      <div class="wrap about">
-        <div class="about__photo">
-          <img src="/pablo.jpg" alt="Pablo Guzzi" width="480" height="480" />
-        </div>
-        <div class="about__text">
-          <p class="eyebrow">Ya lo hicimos</p>
-          <h2 id="lidera-t">No es teoría: <span class="hl">lo operamos a escala.</span></h2>
-          <p>
-            Pablo Guzzi lideró la implementación de un gateway de IA en una fintech a escala regional, que se
-            convirtió en la base sobre la que se construyeron sus casos de IA en producción.
-          </p>
-          <p>
-            Fue Chief Data &amp; AI Officer en Ualá entre 2021 y 2026 y, antes, Chief Data &amp; Analytics
-            Officer en Naranja X. Está en cada proyecto, de la primera conversación a la puesta en producción.
-          </p>
-          <div class="actions">
-            <a class="btn btn--ghost" href="/">Conocer a Pablo</a>
-            <a class="more" href="/servicios">Ver todos los servicios <span aria-hidden="true">→</span></a>
+        <section class="gw2-sec" aria-labelledby="faq-t">
+          <div class="gw2-wrap gw2-split">
+            <h2 class="gw2-h gw2-h--m" id="faq-t">Preguntas<br /><span class="mute">frecuentes.</span></h2>
+            <div class="gw2-faq">
+              {faqs.map((f) => (
+                <details>
+                  <summary>{f.q}</summary>
+                  <p>{f.a}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <footer class="gw2-foot" id="contacto">
+        <div class="gw2-sky gw2-sky--foot" aria-hidden="true"><span class="cloud c2"></span><span class="cloud c3"></span></div>
+        <div class="gw2-foot__in">
+          <div>
+            <h2>Contanos qué modelos<br />usan hoy.</h2>
+            <a class="gw2-btn gw2-btn--light" href={ctaHref} {...ext} data-cta="gw2-final">Contactanos <span aria-hidden="true">↗</span></a>
+          </div>
+          <div class="gw2-foot__cols">
+            <div><p>AI Gateway</p><a href="#flujo">Cómo funciona</a><a href="#capacidades">Qué permite</a><a href="#implementacion">Implementación</a></div>
+            <div><p>Guzzi AI</p><a href="/servicios">Otros servicios</a><a href="/">Pablo Guzzi</a><a href={SITE.linkedinUrl} target="_blank" rel="noopener">LinkedIn</a></div>
           </div>
         </div>
-      </div>
-    </section>
-
-    <!-- PREGUNTAS -->
-    <section class="section section--panel" id="preguntas" aria-labelledby="faq-t">
-      <div class="wrap split split--top">
-        <div>
-          <p class="eyebrow">Preguntas frecuentes</p>
-          <h2 id="faq-t">Lo que todos <span class="hl">nos preguntan.</span></h2>
+        <div class="gw2-foot__legal">
+          <p>Una iniciativa de <a href="/">{SITE.person}</a> y <a href="https://www.linkedin.com/in/dylanrosemberg/" target="_blank" rel="noopener">Dylan Rosemberg</a> · {SITE.city} · © {new Date().getFullYear()}</p>
+          <p>Las pantallas son ejemplos ilustrativos. Las empresas mencionadas describen la trayectoria profesional de Pablo Guzzi y no participan de esta propuesta. Las marcas de proveedores pertenecen a sus dueños.</p>
         </div>
-        <div class="faq">
-          {faqs.map((f) => (
-            <details>
-              <summary>{f.q}</summary>
-              <p>{f.a}</p>
-            </details>
-          ))}
-        </div>
-      </div>
-    </section>
+      </footer>
+    </main>
+  </div>
 
-    <!-- CTA FINAL -->
-    <section class="final grid-bg" id="contacto" aria-labelledby="final-t">
-      <div class="glow glow--final" aria-hidden="true"></div>
-      <div class="wrap final__in">
-        <p class="eyebrow">Contacto</p>
-        <h2 id="final-t">Ordená la IA de tu empresa <span class="hl">antes de que escale.</span></h2>
-        <p>Contanos qué modelos usan hoy y en qué equipos. Te respondemos personalmente con una propuesta.</p>
-        <div class="actions actions--center">
-          <a class="btn btn--glow" href={ctaHref} {...ext} data-cta="gw-final">Quiero mi gateway</a>
-          <a class="btn btn--ghost" href="/servicios">Ver otros servicios</a>
-        </div>
-      </div>
-    </section>
-  </main>
+  <script is:inline>
+    (function () {
+      var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var nav = document.querySelector('[data-nav]');
+      var sheet = document.querySelector('.gw2-sheet');
+      var foot = document.querySelector('.gw2-foot');
+      function navState() {
+        var y = window.scrollY + 64;
+        nav.classList.toggle('is-solid', y > sheet.offsetTop && y < foot.offsetTop + 40);
+      }
 
-  <footer class="foot">
-    <div class="wrap foot__in">
-      <p><span class="mark mark--sm">guzzi<span class="mark__ai">AI</span></span></p>
-      <p>Una iniciativa de <a href="/">{SITE.person}</a> y <a href="https://www.linkedin.com/in/dylanrosemberg/" target="_blank" rel="noopener">Dylan Rosemberg</a> · {SITE.city} · © {new Date().getFullYear()}</p>
-      <p class="foot__legal">
-        Las empresas mencionadas describen la trayectoria profesional de Pablo Guzzi. Ninguna participa de esta propuesta ni la avala. Las marcas de proveedores pertenecen a sus dueños.
-      </p>
-    </div>
-  </footer>
+      var rev = document.querySelector('[data-reveal]');
+      var words = rev ? rev.querySelectorAll('.w') : [];
+      function reveal() {
+        if (!rev) return;
+        if (reduce) { words.forEach(function (w) { w.classList.add('on'); }); return; }
+        var r = rev.getBoundingClientRect();
+        var total = rev.offsetHeight - window.innerHeight;
+        var p = Math.min(1, Math.max(0, (-r.top + window.innerHeight * 0.1) / (total * 0.92)));
+        var n = Math.round(p * words.length);
+        words.forEach(function (w, i) { w.classList.toggle('on', i < n); });
+      }
+
+      var story = document.querySelector('[data-story]');
+      if (story) {
+        var steps = story.querySelectorAll('[data-step]');
+        var panels = story.querySelectorAll('[data-panel]');
+        steps.forEach(function (s, i) {
+          var clone = panels[i].cloneNode(true);
+          clone.classList.add('is-on');
+          s.querySelector('.gw2-step__panel').appendChild(clone);
+        });
+        var io = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) {
+            if (!e.isIntersecting) return;
+            var i = +e.target.getAttribute('data-step');
+            steps.forEach(function (s, j) { s.classList.toggle('is-on', i === j); });
+            panels.forEach(function (p, j) { p.classList.toggle('is-on', i === j); });
+          });
+        }, { rootMargin: '-45% 0px -45% 0px' });
+        steps.forEach(function (s) { io.observe(s); });
+      }
+
+      var maskOn = false;
+      function masks() {
+        document.querySelectorAll('.m-mask').forEach(function (m) {
+          m.classList.toggle('is-hidden', maskOn);
+          m.textContent = maskOn ? m.getAttribute('data-b') : m.getAttribute('data-a');
+        });
+      }
+      if (reduce) { maskOn = true; masks(); }
+      else setInterval(function () { maskOn = !maskOn; masks(); }, 2200);
+
+      var roles = document.querySelector('[data-roles]');
+      if (roles) {
+        var btns = roles.querySelectorAll('[data-role]'), txts = roles.querySelectorAll('[data-role-t]'), auto = true, cur = 0;
+        function setRole(i) {
+          cur = i;
+          btns.forEach(function (b, j) { b.classList.toggle('is-on', i === j); });
+          txts.forEach(function (t, j) { t.classList.toggle('is-on', i === j); });
+        }
+        btns.forEach(function (b, i) {
+          b.addEventListener('click', function () { auto = false; setRole(i); });
+          b.addEventListener('mouseenter', function () { auto = false; setRole(i); });
+        });
+        if (!reduce) setInterval(function () { if (auto) setRole((cur + 1) % btns.length); }, 3200);
+      }
+
+      function onScroll() { navState(); reveal(); }
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('resize', onScroll);
+      onScroll();
+    })();
+  </script>
 </Base>
