@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import { SITE } from '../config';
-import GatewayFlow from '../components/GatewayFlow.astro';
+import GatewayStory from '../components/GatewayStory.astro';
 import '../styles/gw2.css';
 
 const title = 'Guzzi AI · AI Gateway para tu empresa';
@@ -70,7 +70,7 @@ const schema = {
         <a class="gw2-mark" href="#top" aria-label="Guzzi AI, inicio">guzzi<span>AI</span></a>
         <nav aria-label="Secciones">
           <ul>
-            <li><a href="#flujo">Cómo funciona</a></li>
+            <li><a href="#historia">Cómo funciona</a></li>
             <li><a href="#capacidades">Qué permite</a></li>
             <li><a href="#implementacion">Implementación</a></li>
             <li><a href="/servicios">Otros servicios</a></li>
@@ -102,12 +102,12 @@ const schema = {
       </section>
 
       <div class="gw2-sheet">
-        <section class="gw2-sec" id="flujo" aria-labelledby="flujo-t">
+        <section class="gw2-sec gw2-sec--story" id="historia" aria-labelledby="hist-t">
           <div class="gw2-wrap">
-            <h2 class="gw2-h" id="flujo-t">De IA descontrolada<br /><span class="mute">a IA gobernada.</span></h2>
-            <p class="gw2-lead">Así fluye hoy la IA en tu empresa, y así fluye con un gateway. Tocá para alternar.</p>
-            <div class="gw2-dark band"><GatewayFlow /></div>
+            <h2 class="gw2-h" id="hist-t">Cómo funciona,<br /><span class="mute">en ocho pasos.</span></h2>
+            <p class="gw2-lead">Seguí bajando: la escena se va armando con la historia.</p>
           </div>
+          <GatewayStory />
         </section>
 
         <section class="gw2-sec" id="capacidades" aria-labelledby="cap-t">
@@ -307,7 +307,7 @@ client.chat.completions.create({'{'}
             <a class="gw2-btn gw2-btn--light" href={ctaHref} {...ext} data-cta="gw2-final">Contactanos <span aria-hidden="true">↗</span></a>
           </div>
           <div class="gw2-foot__cols">
-            <div><p>AI Gateway</p><a href="#flujo">Cómo funciona</a><a href="#capacidades">Qué permite</a><a href="#implementacion">Implementación</a></div>
+            <div><p>AI Gateway</p><a href="#historia">Cómo funciona</a><a href="#capacidades">Qué permite</a><a href="#implementacion">Implementación</a></div>
             <div><p>Guzzi AI</p><a href="/servicios">Otros servicios</a><a href="/">Pablo Guzzi</a><a href={SITE.linkedinUrl} target="_blank" rel="noopener">LinkedIn</a></div>
           </div>
         </div>

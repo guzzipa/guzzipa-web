@@ -1,0 +1,287 @@
+---
+// Historia del AI Gateway contada con scroll: una sola escena que se transforma
+// a medida que avanzás. Cada elemento declara en qué tramo del recorrido (0 a 1)
+// aparece, se dibuja o desaparece; el script de abajo lo interpola.
+
+const beats = [
+  { r: [0, 0.13], k: 'Hoy', t: 'Hoy, cada área usa IA por su cuenta.', d: 'Marketing, atención, legales y tecnología se conectan como pueden a distintos proveedores.' },
+  { r: [0.13, 0.31], k: 'Fugas', t: 'Y nadie ve lo que se escapa.', d: 'Claves copiadas en cualquier lado, datos de clientes que salen sin revisar y un gasto que no para de crecer.' },
+  { r: [0.31, 0.47], k: 'Una puerta', t: 'Ponemos una sola puerta.', d: 'Todo el tráfico de IA pasa por un AI Gateway que corre en tu propia nube.' },
+  { r: [0.47, 0.58], k: 'Identidad', t: 'Cada uno entra con su identidad.', d: 'Login corporativo para las personas y claves propias para cada aplicación. Lo no aprobado queda afuera.' },
+  { r: [0.58, 0.7], k: 'Datos', t: 'Lo sensible no sale.', d: 'DNI, tarjetas y claves se ocultan antes de llegar al modelo.' },
+  { r: [0.7, 0.8], k: 'Costos', t: 'Cada peso, con dueño.', d: 'Topes por área y por persona. El gasto vuelve debajo del presupuesto.' },
+  { r: [0.8, 0.9], k: 'Modelos', t: 'Ningún proveedor te ata.', d: 'Si uno se cae, el tráfico pasa solo a otro y nadie se entera.' },
+  { r: [0.9, 1.01], k: 'Visibilidad', t: 'Y todo, a la vista.', d: 'Quién usa IA, cuánto cuesta y qué datos salen, en un solo tablero.' },
+];
+
+const areas = ['Marketing', 'Atención', 'Legales', 'Tecnología', 'Agentes'].map((t, i) => ({ t, y: 100 + i * 78 }));
+const provs = [
+  { t: 'OpenAI', y: 128 },
+  { t: 'Anthropic', y: 222 },
+  { t: 'Google', y: 316 },
+  { t: 'Apps sin aprobar', y: 410, risk: true },
+];
+const L = 196, R = 804, GX1 = 412, GX2 = 588, GY = 255;
+
+const caos: [number, number, number][] = [
+  [0, 0, 70], [0, 3, -50], [1, 1, -80], [1, 0, 100], [2, 3, 60], [2, 2, -70],
+  [3, 0, -100], [3, 2, 50], [3, 1, 80], [4, 1, -60], [4, 3, 40],
+];
+const pCaos = caos.map(([a, p, k], i) => ({
+  id: `sc${i}`,
+  d: `M${L} ${areas[a].y} C ${L + 200} ${areas[a].y + k}, ${R - 200} ${provs[p].y - k}, ${R} ${provs[p].y}`,
+  dur: 2.2 + ((i * 7) % 10) / 9,
+  b: ((i * 3) % 11) / 5,
+}));
+const pIn = areas.map((a, i) => ({ id: `si${i}`, d: `M${L} ${a.y} C ${L + 110} ${a.y}, ${GX1 - 110} ${GY}, ${GX1} ${GY}` }));
+const pOut = provs.map((p, i) => ({ id: `so${i}`, risk: !!p.risk, d: `M${GX2} ${GY} C ${GX2 + 110} ${GY}, ${R - 110} ${p.y}, ${R} ${p.y}` }));
+const leaks = [
+  { t: 'API key', x: 330, y: 92, a: 0.13 },
+  { t: 'DNI', x: 660, y: 176, a: 0.16 },
+  { t: 'datos de clientes', x: 520, y: 402, a: 0.19 },
+  { t: '$ ?', x: 470, y: 150, a: 0.22 },
+  { t: 'CUIT', x: 640, y: 300, a: 0.25 },
+];
+const checks = [
+  { t: 'Identidad', a: 0.5 },
+  { t: 'Datos', a: 0.61 },
+  { t: 'Presupuesto', a: 0.72 },
+  { t: 'Ruteo', a: 0.82 },
+];
+const MX = 40, MW = 920, MY = 520;
+const tiles = [
+  { t: 'Quién usa IA', d: 'por área y persona' },
+  { t: 'Cuánto cuesta', d: 'con tope y dueño' },
+  { t: 'Qué datos salen', d: 'protegidos y auditados' },
+];
+---
+<section class="gws" data-gws aria-label="Cómo funciona un AI Gateway, contado en ocho pasos">
+  <div class="gws__sticky">
+    <div class="gws__grid">
+      <div class="gws__copy">
+        <div class="gws__rail" aria-hidden="true">
+          <span class="gws__railfill" data-railfill></span>
+          {beats.map((b, i) => <p data-rail={i}><span></span>{b.k}</p>)}
+        </div>
+        <div class="gws__beats">
+          {beats.map((b, i) => (
+            <div class="gws__beat" data-beat={i} data-r={b.r.join(',')}>
+              <p class="gws__n">{String(i + 1).padStart(2, '0')} / {String(beats.length).padStart(2, '0')}</p>
+              <h3>{b.t}</h3>
+              <p class="gws__d">{b.d}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div class="gws__stage">
+        <svg viewBox="0 0 1000 600" role="img" aria-hidden="true">
+          <defs>
+            {pCaos.map((p) => <path id={p.id} d={p.d} />)}
+            {pIn.map((p) => <path id={p.id} d={p.d} />)}
+            {pOut.map((p) => <path id={p.id} d={p.d} />)}
+            <linearGradient id="gws-meter-bad" gradientUnits="userSpaceOnUse" x1={MX} x2={MX + MW} y1="0" y2="0">
+              <stop offset="0" stop-color="#e0952b" /><stop offset="0.72" stop-color="#e0952b" /><stop offset="0.76" stop-color="#d9483b" /><stop offset="1" stop-color="#d9483b" />
+            </linearGradient>
+          </defs>
+
+          <!-- CAOS -->
+          <g data-fade="0,0,0.33,0.42">
+            {pCaos.map((p) => <use href={`#${p.id}`} class="ln ln--caos" />)}
+            {pCaos.map((p) => (
+              <circle r="5" class="pk pk--caos">
+                <animateMotion dur={`${p.dur}s`} begin={`${p.b}s`} repeatCount="indefinite"><mpath href={`#${p.id}`} /></animateMotion>
+              </circle>
+            ))}
+          </g>
+          {leaks.map((l) => (
+            <g class="leak" data-fade={`${l.a},${l.a + 0.04},0.32,0.38`} transform={`translate(${l.x} ${l.y})`}>
+              <rect x={-(l.t.length * 5.4 + 14)} y="-15" width={l.t.length * 10.8 + 28} height="30" rx="15" />
+              <text text-anchor="middle" y="5">{l.t}</text>
+            </g>
+          ))}
+
+          <!-- ORDEN: líneas que pasan por el gateway -->
+          {pIn.map((p) => <use href={`#${p.id}`} class="ln ln--ok" data-draw="0.4,0.5" />)}
+          {pOut.map((p, i) => (
+            <use href={`#${p.id}`} class={`ln ${p.risk ? 'ln--off' : 'ln--ok'}`} data-draw="0.46,0.55" data-out-line={i} />
+          ))}
+          <g data-fade="0.52,0.56,2,2">
+            {pIn.map((p, i) => (
+              <circle r="5" class="pk pk--ok">
+                <animateMotion dur="1.6s" begin={`${i * 0.5}s`} repeatCount="indefinite"><mpath href={`#${p.id}`} /></animateMotion>
+              </circle>
+            ))}
+            {[0, 1, 2].map((i) => (
+              <circle r="5" class="pk pk--ok" data-route-pk={i}>
+                <animateMotion dur="1.6s" begin={`${0.8 + i * 0.6}s`} repeatCount="indefinite"><mpath href={`#so${i}`} /></animateMotion>
+              </circle>
+            ))}
+          </g>
+
+          <!-- GATEWAY -->
+          <g class="gate">
+            <rect class="gate__glow" x={GX1 - 14} y={GY - 134} width={GX2 - GX1 + 28} height="268" rx="30" data-fade="0.42,0.5,2,2" />
+            <rect class="gate__box" x={GX1} y={GY - 120} width={GX2 - GX1} height="240" rx="22" data-draw="0.33,0.43" data-fill="0.41,0.47" />
+            <g data-fade="0.43,0.47,2,2">
+              <text x={(GX1 + GX2) / 2} y={GY - 78} text-anchor="middle" class="gate__t">AI Gateway</text>
+              <text x={(GX1 + GX2) / 2} y={GY - 56} text-anchor="middle" class="gate__s">en tu nube</text>
+            </g>
+            {checks.map((c, i) => (
+              <g class="chk" data-lit={c.a} transform={`translate(${GX1 + 24} ${GY - 18 + i * 34})`} data-fade="0.44,0.48,2,2">
+                <circle r="9" cx="8" cy="-5" class="chk__dot" />
+                <path d="M3.5 -5 L7 -1.5 L13 -9" class="chk__tick" />
+                <text x="28" y="0" class="chk__t">{c.t}</text>
+              </g>
+            ))}
+          </g>
+
+          <!-- Bloqueo de apps sin aprobar -->
+          <g class="block" data-fade="0.53,0.57,2,2" transform={`translate(${R - 30} ${provs[3].y - 26})`}>
+            <circle r="12" /><path d="M-4.5 -4.5 L4.5 4.5 M4.5 -4.5 L-4.5 4.5" />
+          </g>
+
+          <!-- Paquete con DNI que se oculta -->
+          <g class="dni" data-dni="0.59,0.69">
+            <rect x="-72" y="-16" width="144" height="32" rx="16" class="dni__bg" />
+            <text text-anchor="middle" y="5" class="dni__a">DNI 30.123.456</text>
+            <text text-anchor="middle" y="5" class="dni__b">[DNI oculto]</text>
+          </g>
+
+          <!-- Caída de un proveedor -->
+          <g class="down" data-fade="0.82,0.85,2,2" transform={`translate(${R + 82} ${provs[0].y - 42})`}>
+            <rect x="-52" y="-13" width="104" height="26" rx="13" /><text text-anchor="middle" y="5">sin servicio</text>
+          </g>
+
+          <!-- Nodos -->
+          {areas.map((a) => (
+            <g class="node" transform={`translate(36 ${a.y - 22})`}>
+              <rect width={L - 36} height="44" rx="22" />
+              <text x={(L - 36) / 2} y="28" text-anchor="middle">{a.t}</text>
+            </g>
+          ))}
+          {provs.map((p, i) => (
+            <g class={`node node--prov${p.risk ? ' node--risk' : ''}`} data-prov={i} transform={`translate(${R} ${p.y - 22})`}>
+              <rect width="164" height="44" rx="22" />
+              <text x="82" y="28" text-anchor="middle">{p.t}</text>
+            </g>
+          ))}
+
+          <!-- Medidor de gasto -->
+          <g class="meter" data-fade="0.03,0.08,0.88,0.92">
+            <text x={MX} y={MY - 14} class="meter__l">Gasto de IA</text>
+            <text x={MX + MW} y={MY - 14} text-anchor="end" class="meter__r meter__r--bad" data-fade="0.2,0.24,0.66,0.7">se pasa del presupuesto · nadie sabe de quién es</text>
+            <text x={MX + MW} y={MY - 14} text-anchor="end" class="meter__r meter__r--ok" data-fade="0.72,0.76,2,2">dentro del presupuesto · cada área con su tope</text>
+            <rect x={MX} y={MY} width={MW} height="12" rx="6" class="meter__track" />
+            <rect x={MX} y={MY} height="12" rx="6" class="meter__fill" data-meter />
+            <line x1={MX + MW * 0.74} x2={MX + MW * 0.74} y1={MY - 8} y2={MY + 22} class="meter__tope" />
+            <text x={MX + MW * 0.74} y={MY + 40} text-anchor="middle" class="meter__tl">presupuesto</text>
+          </g>
+
+          <!-- Tablero final -->
+          {tiles.map((t, i) => (
+            <g class="tile" data-fade={`${0.9 + i * 0.02},${0.93 + i * 0.02},2,2`} transform={`translate(${MX + i * 312} ${MY - 34})`}>
+              <rect width="296" height="76" rx="16" />
+              <circle cx="30" cy="38" r="11" class="tile__dot" />
+              <path d="M24.5 38 L28.5 42 L35.5 33.5" class="tile__tick" />
+              <text x="54" y="34" class="tile__t">{t.t}</text>
+              <text x="54" y="56" class="tile__d">{t.d}</text>
+            </g>
+          ))}
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script is:inline>
+  (function () {
+    var root = document.querySelector('[data-gws]');
+    if (!root) return;
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var svg = root.querySelector('svg');
+    function ramp(p, a, b) { return b <= a ? (p >= a ? 1 : 0) : Math.min(1, Math.max(0, (p - a) / (b - a))); }
+    function nums(s) { return s.split(',').map(Number); }
+
+    var fades = Array.prototype.map.call(root.querySelectorAll('[data-fade]'), function (el) { return { el: el, k: nums(el.getAttribute('data-fade')) }; });
+    var draws = Array.prototype.map.call(root.querySelectorAll('[data-draw]'), function (el) {
+      var len = 0;
+      try { len = el.getTotalLength ? el.getTotalLength() : 0; } catch (e) {}
+      if (!len && el.tagName === 'use') { var ref = svg.querySelector(el.getAttribute('href')); len = ref.getTotalLength(); }
+      if (!len && el.tagName === 'rect') len = 2 * (+el.getAttribute('width') + +el.getAttribute('height'));
+      el.style.strokeDasharray = len; el.style.strokeDashoffset = len;
+      return { el: el, k: nums(el.getAttribute('data-draw')), len: len, fill: el.hasAttribute('data-fill') ? nums(el.getAttribute('data-fill')) : null };
+    });
+    var lits = Array.prototype.map.call(root.querySelectorAll('[data-lit]'), function (el) { return { el: el, a: +el.getAttribute('data-lit') }; });
+    var beats = Array.prototype.map.call(root.querySelectorAll('[data-beat]'), function (el) { return { el: el, r: nums(el.getAttribute('data-r')) }; });
+    var rails = root.querySelectorAll('[data-rail]');
+    var railFill = root.querySelector('[data-railfill]');
+    var meter = root.querySelector('[data-meter]');
+    var MW = 920;
+    var dni = root.querySelector('[data-dni]'), dniK = nums(dni.getAttribute('data-dni'));
+    var pin = svg.querySelector('#si1'), pout = svg.querySelector('#so1');
+    var provs = root.querySelectorAll('[data-prov]');
+    var outLines = root.querySelectorAll('[data-out-line]');
+    var routePk = root.querySelectorAll('[data-route-pk]');
+
+    function render(p) {
+      fades.forEach(function (f) {
+        var v = Math.min(ramp(p, f.k[0], f.k[1]), 1 - ramp(p, f.k[2], f.k[3]));
+        if (f.k[0] === 0 && f.k[1] === 0) v = 1 - ramp(p, f.k[2], f.k[3]);
+        f.el.style.opacity = v;
+      });
+      draws.forEach(function (d) {
+        d.el.style.strokeDashoffset = d.len * (1 - ramp(p, d.k[0], d.k[1]));
+        if (d.fill) d.el.style.fillOpacity = ramp(p, d.fill[0], d.fill[1]);
+      });
+      lits.forEach(function (l) { l.el.classList.toggle('is-lit', p >= l.a); });
+
+      // Textos y barra de progreso
+      var cur = 0;
+      beats.forEach(function (b, i) { var on = p >= b.r[0] && p < b.r[1]; b.el.classList.toggle('is-on', on); if (on) cur = i; });
+      rails.forEach(function (r, i) { r.classList.toggle('is-done', i < cur); r.classList.toggle('is-on', i === cur); });
+      railFill.style.transform = 'scaleY(' + Math.min(1, p) + ')';
+
+      // Gasto: sube y se pasa; después vuelve debajo del tope
+      var up = ramp(p, 0.04, 0.28), down = ramp(p, 0.7, 0.78);
+      var w = 0.28 + up * 0.72;
+      w = w - down * (w - 0.56);
+      meter.setAttribute('width', Math.max(0, MW * w));
+      meter.classList.toggle('is-bad', down < 0.5 && up > 0.6);
+      meter.classList.toggle('is-ok', down >= 0.5);
+
+      // DNI que viaja y se oculta al pasar por el gateway
+      var t = ramp(p, dniK[0], dniK[1]);
+      var vis = t > 0 && t < 1;
+      dni.style.opacity = vis ? Math.min(1, Math.min(t, 1 - t) * 8) : 0;
+      if (vis) {
+        var pt = t < 0.5 ? pin.getPointAtLength(pin.getTotalLength() * (t / 0.5)) : pout.getPointAtLength(pout.getTotalLength() * ((t - 0.5) / 0.5));
+        if (t >= 0.47 && t < 0.53) pt = { x: 500, y: 255 };
+        dni.setAttribute('transform', 'translate(' + pt.x + ' ' + (pt.y - 26) + ')');
+        dni.classList.toggle('is-hidden', t >= 0.5);
+      }
+
+      // Caída de un proveedor: OpenAI se apaga y el tráfico va a los otros
+      var downP = p >= 0.82;
+      provs[0].classList.toggle('is-down', downP);
+      outLines[0].classList.toggle('is-down', downP);
+      routePk[0].style.opacity = downP ? 0 : 1;
+      outLines[1].classList.toggle('is-hot', downP);
+    }
+
+    var ticking = false;
+    function onScroll() {
+      if (ticking) return; ticking = true;
+      requestAnimationFrame(function () {
+        ticking = false;
+        var r = root.getBoundingClientRect();
+        var total = root.offsetHeight - window.innerHeight;
+        render(Math.min(1, Math.max(0, -r.top / total)));
+      });
+    }
+    if (reduce && svg.pauseAnimations) svg.pauseAnimations();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    onScroll();
+  })();
+</script>
